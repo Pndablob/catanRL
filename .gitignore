@@ -1,8 +1,12 @@
 __pycache__/
 *.pyc
 .venv/
-docs/
 saves/
 weights/training/
 *.old-*
 *.tmp
+docs/
+docs/weights/
+docs/data.json
+docs/index.html
+docs/.nojekyll

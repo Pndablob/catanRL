@@ -170,7 +170,7 @@ class Session:
         over = g.phase == P_OVER
         solver = isinstance(g, Tracker)
         points = [list(x) for x in rec.points]
-        if solver and not over:                          # don't show guesses about hidden cards
+        if solver:                                       # don't show guesses about hidden cards
             for p in range(g.n):
                 if p != self.me:
                     now[order.index(p)]["vp_cards"] = None

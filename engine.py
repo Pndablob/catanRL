@@ -228,6 +228,10 @@ class Game:
         if self.log is not None:
             self.log.append(text)
 
+    def _say_gets(self, p, cards):
+        if self.log is not None and any(cards):
+            self._say(f"{COLORS[p]} gets " + ", ".join(f"{k} {RES[r]}" for r, k in enumerate(cards) if k))
+
     def rate(self, p, r):
         return 2 if self.ports[p][r] else 3 if self.ports[p][5] else 4
 
@@ -525,7 +529,7 @@ class Game:
             self._close_trade()
         if self.phase > P_SETUP_R and self.phase != P_OVER and self.win_points(self.turn) >= self.target:
             self.winner, self.phase = self.turn, P_OVER
-            self._say(f"{COLORS[self.turn]} wins with {self.vp(self.turn)} points!")
+            self._say(f"{COLORS[self.turn]} wins with {self.win_points(self.turn)} points!")
 
     def _place_settlement(self, p, v):
         setup = self.phase == P_SETUP_S
@@ -540,11 +544,14 @@ class Game:
         if setup:
             self.last_settle = v
             if self.setup_i >= self.n:                   # second settlement pays out
+                got = [0] * 5
                 for h in NODE_HEXES[v]:
                     r = self.hex_res[h]
                     if r < 5:
                         self.bank[r] -= 1
                         self._move(p, r, 1)
+                        got[r] += 1
+                self._say_gets(p, got)
             self.phase = P_SETUP_R
         else:
             cut = {self.edge_owner[e] for e in NODE_EDGES[v]} - {-1, p}
@@ -607,11 +614,16 @@ class Game:
             if sum(due[q][r] for q in want) > self.bank[r]:
                 if len(want) > 1:                        # bank cannot cover everyone: nobody is paid
                     self._say(f"The bank is short of {RES[r]}: nobody receives any")
+                    for q in want:
+                        due[q][r] = 0
                     continue
                 due[want[0]][r] = self.bank[r]
             for q in want:
                 self.bank[r] -= due[q][r]
                 self._move(q, r, due[q][r])
+        for k in range(self.n):
+            q = (self.turn + k) % self.n
+            self._say_gets(q, due[q])
         self.phase = P_MAIN
 
     def _next_discard(self):

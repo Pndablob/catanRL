@@ -168,7 +168,7 @@ class Recorder:
 
     def _round(self, g):
         for q in range(g.n):
-            self.points[q].append(g.vp(q))
+            self.points[q].append(g.win_points(q))      # without guesses about hidden cards
             self.income[q].append(pips(g, q))
 
     def measure(self, g, p):
