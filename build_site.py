@@ -2,7 +2,6 @@
 
     python build_site.py                                   # every agent in weights/, into docs/
     python build_site.py catan2p catan4p                   # only these
-    python build_site.py --out ../pndablob.github.io/games/catan --home /games/
     python -m http.server -d docs                          # try it at http://localhost:8000
 
 The first agent listed for 2 and for 4 players is the site's default. Training stays on your
